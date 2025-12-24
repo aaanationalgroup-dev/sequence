@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMC 8 Arithmetic Sequence Mastery</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0; padding: 0; line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 25px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .container { max-width: 850px; margin: 30px auto; padding: 0 20px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        h2, h3, h4 { color: var(--primary-color); border-bottom: 2px solid #eee; padding-bottom: 5px; }
+
+        .audio-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: #eef2f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .form-group { flex: 1; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        
+        select, input[type="text"] {
+            width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;
+        }
+
+        .btn {
+            padding: 12px 20px; border: none; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: all 0.3s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-speak { background: #9b59b6; color: white; white-space: nowrap; height: 48px; }
+        .btn-primary { background: var(--accent-color); color: white; margin-top: 10px; }
+
+        .option {
+            padding: 15px; margin: 10px 0; border: 2px solid #eee;
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .option:hover { border-color: var(--accent-color); background: #f0f8ff; }
+        .option.selected { border-color: var(--success-color); background: #e8f5e9; font-weight: bold; }
+
+        .hint-box { background: #fff9db; border-left: 5px solid #f1c40f; padding: 20px; margin-top: 20px; display: none; line-height: 1.5; }
+        
+        .detailed-solution {
+            background: #fdfdfe;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .formula-box {
+            background: #e8f4fd;
+            padding: 12px;
+            border-radius: 5px;
+            font-family: "Courier New", Courier, monospace;
+            font-weight: bold;
+            color: #2980b9;
+            margin: 10px 0;
+            border-left: 5px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 22px; font-weight: bold;">AMC 8 Arithmetic Sequence Mastery</div>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+// Logic to build 30 questions with Unique Options and Randomized Placement
+function generateQuestions() {
+    const qs = [];
+    
+    // Question 1: Manual classic problem
+    qs.push({
+        qPassage: "Lucius is counting backward by 7s. His first three numbers are 100, 93, and 86. What is his 10th number?",
+        options: ["(A) 30", "(B) 37", "(C) 42", "(D) 44", "(E) 47"],
+        correct: 'B',
+        hint: "Step 1: Identify the starting point (a1 = 100). Step 2: Identify the change (d = 93 - 100 = -7). Step 3: Use n = 10. Formula: 100 + (10 - 1) * (-7).",
+        solution: "a10 = 100 + 9(-7) = 100 - 63 = 37."
+    });
+
+    // Questions 2-30: Dynamic Generation with fix for unique options
+    for(let i = 2; i <= 30; i++) {
+        let d = i % 2 === 0 ? (2 + (i % 5)) : -(3 + (i % 4)); 
+        let a1 = i * 5;
+        let n = 8;
+        let correctVal = a1 + (n - 1) * d;
+
+        // Ensure unique distractors
+        let uniqueAnswers = new Set();
+        uniqueAnswers.add(correctVal);
+        while(uniqueAnswers.size < 5) {
+            let offset = (Math.floor(Math.random() * 20) + 1) * (Math.random() > 0.5 ? 1 : -1);
+            uniqueAnswers.add(correctVal + offset);
+        }
+
+        let sortedValues = Array.from(uniqueAnswers).sort((a, b) => a - b);
+        let labels = ['A', 'B', 'C', 'D', 'E'];
+        let finalOptions = sortedValues.map((val, idx) => `(${labels[idx]}) ${val}`);
+        let correctLabel = labels[sortedValues.indexOf(correctVal)];
+
+        qs.push({
+            qPassage: `Question #${i}: An arithmetic sequence begins with ${a1}, and the common difference is ${d}. What is the ${n}th term of this sequence?`,
+            options: finalOptions,
+            correct: correctLabel,
+            hint: `1. a1 = ${a1}. 2. d = ${d}. 3. For the ${n}th term, jump ${n-1} times. Total jumps = ${(n-1)} * ${d}. Result = ${a1} + jumps.`,
+            solution: `a${n} = ${a1} + (${n}-1)*(${d}) = ${a1} + ${(n-1)*d} = ${correctVal}.`
+        });
+    }
+    return qs;
+}
+
+const questions = generateQuestions();
+let studentName = "";
+let currentIdx = 0;
+let studentAnswers = [];
+let voices = [];
+let voiceIdx = 0;
+
+function loadVoices() {
+    voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+    if(document.getElementById('voiceSelect')) renderVoiceSelect();
+}
+window.speechSynthesis.onvoiceschanged = loadVoices;
+
+function renderVoiceSelect() {
+    const sel = document.getElementById('voiceSelect');
+    if(sel) sel.innerHTML = voices.map((v, i) => `<option value="${i}" ${i==voiceIdx?'selected':''}>${v.name}</option>`).join('');
+}
+
+function speak(text) {
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    if(voices[voiceIdx]) msg.voice = voices[voiceIdx];
+    window.speechSynthesis.speak(msg);
+}
+
+function speakAllContent() {
+    const appEl = document.getElementById('app');
+    const clone = appEl.cloneNode(true);
+    clone.querySelectorAll('select, button').forEach(s => s.remove());
+    speak(clone.innerText);
+}
+
+function renderHome() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="card">
+            <h2>🏠 Educational Portal</h2>
+            <div class="form-group">
+                <label>Student Name:</label>
+                <input type="text" id="userName" placeholder="Name..." value="${studentName}">
+            </div>
+            <label>Audio Settings:</label>
+            <div class="audio-controls">
+                <select id="voiceSelect" onchange="voiceIdx=this.value"></select>
+                <button class="btn btn-speak" onclick="speakAllContent()">🔊 Read Content</button>
+            </div>
+            <button class="btn btn-success" style="width:100%" onclick="startTest()">🚀 Start Comprehensive Test (30 Qs)</button>
+        </div>
+
+        <div class="card">
+            <h3>📖 Knowledge Base: Arithmetic Sequences</h3>
+            
+            <h4>1. Finding the n-th Term</h4>
+            <div class="formula-box">aₙ = a₁ + (n - 1)d</div>
+            <div class="detailed-solution">
+                <p>Ex 1: 2, 5, 8... 10th term = 2 + 9(3) = 29.</p>
+                <p>Ex 2: 10, 15, 20... 12th term = 10 + 11(5) = 65.</p>
+                <p>Ex 3: -5, -2, 1... 20th term = -5 + 19(3) = 52.</p>
+            </div>
+
+            <h4>2. Finding the Sum</h4>
+            <div class="formula-box">Sₙ = (n/2)(a₁ + aₙ)</div>
+            <div class="detailed-solution">
+                <p>Ex 1: Sum 1-10: (10/2)(1+10) = 55.</p>
+                <p>Ex 2: Sum 5, 10, 15, 20: (4/2)(5+20) = 50.</p>
+                <p>Ex 3: Sum first 100 integers: (100/2)(1+100) = 5050.</p>
+            </div>
+
+            <h4>3. Finding the Number of Terms</h4>
+            <div class="formula-box">n = [(aₙ - a₁) / d] + 1</div>
+            <div class="detailed-solution">
+                <p>Ex 1: 5 to 50 by 5s: [(50-5)/5]+1 = 10.</p>
+                <p>Ex 2: 10 to 40 by 3s: [(40-10)/3]+1 = 11.</p>
+                <p>Ex 3: 7 to 77 by 7s: [(77-7)/7]+1 = 11.</p>
+            </div>
+
+            <h4>4. Finding Common Difference</h4>
+            <div class="formula-box">d = (aₙ - a₁) / (n - 1)</div>
+            <div class="detailed-solution">
+                <p>Ex 1: a1=2, a5=14. d=(14-2)/4 = 3.</p>
+                <p>Ex 2: a1=10, a6=60. d=(60-10)/5 = 10.</p>
+                <p>Ex 3: a1=100, a3=90. d=(90-100)/2 = -5.</p>
+            </div>
+
+            <h4>5. Backward Sequences</h4>
+            <div class="formula-box">Tip: Common difference is negative (d < 0).</div>
+            <div class="detailed-solution">
+                <p>Ex 1: 10, 8, 6... a10 = 10 + 9(-2) = -8.</p>
+                <p>Ex 2: 50, 40, 30... a6 = 50 + 5(-10) = 0.</p>
+                <p>Ex 3: 100, 97, 94... a11 = 100 + 10(-3) = 70.</p>
+            </div>
+
+            <h3 style="margin-top:30px;">🎯 Essential Masterclass Problem</h3>
+            <p><strong>Problem:</strong> Lucius counts backward by 7s: 100, 93, 86... 10th number?</p>
+            <div class="detailed-solution" style="background:#fff9c4">
+                <p>1. Start (a1) = 100</p>
+                <p>2. Change (d) = -7</p>
+                <p>3. Position (n) = 10</p>
+                <p>4. Math: 100 + (9 jumps * -7 per jump) = 100 - 63 = 37.</p>
+                <p style="color:var(--success-color); font-weight:bold;">Final Answer: (B) 37</p>
+            </div>
+        </div>
+    `;
+    loadVoices();
+}
+
+function startTest() {
+    studentName = document.getElementById('userName').value || "Genius";
+    currentIdx = 0;
+    studentAnswers = [];
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = questions[currentIdx];
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="border:none;">Question ${currentIdx + 1} / ${questions.length}</h3>
+                <button class="btn btn-speak" style="height:35px; padding:5px 10px;" onclick="speakAllContent()">🔊 Read</button>
+            </div>
+            <p style="font-size: 1.25em; margin: 25px 0; color:#2c3e50;">${q.qPassage}</p>
+            <div id="options">
+                ${q.options.map(opt => `<div class="option" onclick="selectOption('${opt}')">${opt}</div>`).join('')}
+            </div>
+            <div id="hintBox" class="hint-box"><strong>Step-by-Step Hint:</strong><br>${q.hint}</div>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:30px; border-top:1px solid #eee; padding-top:20px;">
+                <button class="btn btn-primary" onclick="document.getElementById('hintBox').style.display='block'">💡 Detailed Hint</button>
+                <button class="btn btn-success" id="nextBtn" style="display:none;" onclick="handleNext()">Next Question ➡️</button>
+            </div>
+        </div>
+    `;
+}
+
+function selectOption(val) {
+    document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+    studentAnswers[currentIdx] = val.charAt(1);
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+}
+
+function handleNext() {
+    if (currentIdx < (questions.length - 1)) {
+        currentIdx++;
+        renderQuestion();
+    } else {
+        renderResults();
+    }
+}
+
+function renderResults() {
+    let score = 0;
+    let reviewHtml = questions.map((q, i) => {
+        const isCorrect = studentAnswers[i] === q.correct;
+        if (isCorrect) score++;
+        return `
+            <div class="card" style="border-left: 8px solid ${isCorrect ? '#27ae60' : '#e74c3c'}">
+                <p><strong>Q${i+1}:</strong> ${isCorrect ? '✅ Correct' : '❌ Incorrect'}</p>
+                <p><em>Your answer: (${studentAnswers[i]}) | Correct: (${q.correct})</em></p>
+                <p><strong>Logic:</strong> ${q.solution}</p>
+            </div>
+        `;
+    }).join('');
+
+    document.getElementById('app').innerHTML = `
+        <div class="card" style="text-align:center;">
+            <h2>📊 Report for ${studentName}</h2>
+            <div style="font-size: 50px; color: #3498db; font-weight:bold;">${score} / ${questions.length}</div>
+            <button class="btn btn-success" style="width:100%; margin-top:20px;" onclick="renderHome()">🔄 Back Home</button>
+        </div>
+        ${reviewHtml}
+    `;
+    speak(`Congratulations ${studentName}, your final score is ${score} out of 30.`);
+}
+
+window.onload = () => {
+    loadVoices();
+    renderHome();
+};
+</script>
+</body>
+</html>
